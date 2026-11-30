@@ -80,6 +80,20 @@ WS_RE = re.compile(r"\s+")
 HANGUL_RE = re.compile(r"[가-힣]")
 TITLE_NOISE_RE = re.compile(r"^\[[^\]]{1,12}\]\s*")  # 맨 앞 [속보], [단독] 등
 
+# 뉴스 목록에 어울리지 않는 알림성·연예성 항목
+SKIP_TITLE_RE = re.compile(
+    r"^\[(포토|화보|부고|인사|동정|게시판|일지|만화|영상|포토뉴스|전국 주요 신문 톱뉴스|오늘의 운세|날씨)\]"
+)
+SKIP_TITLE_PARTS = ("[OSEN=", "[O! STAR", "[Oh!쎈", "[스타in", "[MK포토]", "[포토뉴스]")
+# 해외·연예·스포츠 섹션 링크는 제외한다 (국내 뉴스만)
+SKIP_LINK_PARTS = (
+    "chosun.com/sports/",
+    "chosun.com/entertainments/",
+    "mk.co.kr/news/world/",
+    "/news/world/",
+    "/sports/",
+)
+
 
 def log(msg: str) -> None:
     print(msg, flush=True)
@@ -220,6 +234,21 @@ def parse_feed(name: str, url: str, category: str, is_google: bool) -> tuple[lis
     return articles, len(items)
 
 
+def is_wanted(art: dict) -> bool:
+    """국내 뉴스 목록에 넣을 기사인지 판단한다."""
+    title = art["title"]
+    link = art["link"]
+    if len(title) < 10:
+        return False
+    if SKIP_TITLE_RE.match(title):
+        return False
+    if any(part in title for part in SKIP_TITLE_PARTS):
+        return False
+    if any(part in link for part in SKIP_LINK_PARTS):
+        return False
+    return True
+
+
 def norm_title(title: str) -> str:
     """중복 판단용 제목 정규화 (기호·공백·대괄호 머리말 제거)."""
     text = unicodedata.normalize("NFKC", title)
@@ -279,6 +308,8 @@ def main() -> int:
     for art in collected:
         if not HANGUL_RE.search(art["title"]):
             continue  # 한국어 기사만
+        if not is_wanted(art):
+            continue
         key = norm_title(art["title"])
         lkey = norm_link(art["link"])
         if not key or key in seen_titles or lkey in seen_links:
