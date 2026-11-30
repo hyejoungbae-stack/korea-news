@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘의 국내 뉴스 · 주요뉴스·경제·IT·AI·사회</title>
+<meta name="description" content="연합뉴스·매일경제·한국경제·전자신문·SBS 등 국내 언론사의 최신 뉴스를 한 화면에서 카테고리별로 모아 봅니다. 하루 세 번 자동 업데이트.">
+<meta name="theme-color" content="#12385e">
+<meta property="og:title" content="오늘의 국내 뉴스">
+<meta property="og:description" content="국내 언론사 최신 뉴스를 주요뉴스·경제·IT·AI·사회로 모아 보는 페이지">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2312385e'/%3E%3Cpath d='M26 30h34a6 6 0 0 1 6 6v12h8v22H32V30z' fill='%23fff'/%3E%3Cpath d='M34 40h24M34 50h24M34 60h14' stroke='%2312385e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#16202b; --ink-soft:#4a5768; --ink-faint:#7b8798;
+    --line:#e3e8ef; --brand:#12385e; --brand-soft:#e8eff7; --brand-ink:#0f2f4f;
+    --accent:#c8342b; --shadow:0 1px 2px rgba(16,32,54,.06),0 8px 24px rgba(16,32,54,.05);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10161d; --card:#17202a; --ink:#e8eef6; --ink-soft:#b3c0cf; --ink-faint:#8b99a9;
+      --line:#26313d; --brand:#7fb0e0; --brand-soft:#1d2c3c; --brand-ink:#cfe2f6;
+      --accent:#ff7a6e; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 26px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    overflow-wrap:break-word;
+  }
+  a{color:inherit;text-decoration:none}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:820px;margin:0 auto;padding:0 16px 56px}
+
+  /* ── 헤더 ─────────────────────────────── */
+  header.top{
+    background:linear-gradient(180deg,var(--brand) 0%, #0d2b49 100%);
+    color:#fff; padding:22px 0 18px; margin-bottom:18px;
+  }
+  @media (prefers-color-scheme: dark){ header.top{background:linear-gradient(180deg,#152a40 0%,#101d2c 100%)} }
+  .top .wrap{padding-bottom:0;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand .mark{
+    width:38px;height:38px;flex:none;border-radius:11px;background:rgba(255,255,255,.16);
+    display:grid;place-items:center;font-size:20px
+  }
+  .brand h1{margin:0;font-size:21px;letter-spacing:-.4px;font-weight:800}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.78);letter-spacing:-.1px}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .stamp{
+    font-size:12px;color:rgba(255,255,255,.86);background:rgba(255,255,255,.12);
+    padding:6px 10px;border-radius:999px;white-space:nowrap
+  }
+  .refresh{
+    display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);color:#fff;
+    border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 11px;font-size:12.5px;cursor:pointer;
+    transition:background .15s
+  }
+  .refresh:hover{background:rgba(255,255,255,.24)}
+  .refresh:disabled{opacity:.55;cursor:default}
+  .refresh .ico{display:inline-block;transition:transform .6s}
+  .refresh.busy .ico{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ── 카테고리 탭 ──────────────────────── */
+  .tabs{
+    display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin:0 -16px 10px;padding-left:16px;padding-right:16px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;
+    padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink-soft);cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;transition:all .15s
+  }
+  .tab .n{font-size:11.5px;font-weight:600;color:var(--ink-faint)}
+  .tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tab[aria-selected="true"] .n{color:rgba(255,255,255,.8)}
+  @media (prefers-color-scheme: dark){
+    .tab[aria-selected="true"]{background:#2b4f75;border-color:#3a6592;color:#fff}
+  }
+
+  /* ── 도구 상자 ────────────────────────── */
+  .tools{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .searchbox{position:relative;flex:1 1 220px}
+  .searchbox input{
+    width:100%;padding:11px 38px 11px 38px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:15px;outline:none;transition:border-color .15s, box-shadow .15s
+  }
+  .searchbox input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .searchbox .glass{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:14px}
+  .searchbox .clear{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;
+    color:var(--ink-faint);cursor:pointer;font-size:16px;padding:4px 6px;display:none;line-height:1
+  }
+  .searchbox.has-text .clear{display:block}
+  select.pub{
+    flex:0 1 150px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    font-size:14px;color:var(--ink-soft);cursor:pointer;max-width:100%
+  }
+  select.pub:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 12px;font-size:12.5px;color:var(--ink-faint)}
+  .meta-row b{color:var(--ink-soft);font-weight:700}
+  .live{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:6px;height:6px;border-radius:50%;background:#26a469;box-shadow:0 0 0 3px rgba(38,164,105,.16)}
+
+  /* ── 기사 목록 ────────────────────────── */
+  #list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+  .item{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:15px 16px;box-shadow:var(--shadow);transition:transform .12s, border-color .15s
+  }
+  .item:hover{border-color:#cfd9e6}
+  @media (prefers-color-scheme: dark){ .item:hover{border-color:#33455a} }
+  .item:active{transform:scale(.996)}
+  .item a{display:block}
+  .badges{display:flex;align-items:center;gap:7px;margin-bottom:7px;flex-wrap:wrap}
+  .cat{
+    font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--brand-soft);color:var(--brand-ink);
+    letter-spacing:-.1px
+  }
+  @media (prefers-color-scheme: dark){ .cat{color:#cfe2f6} }
+  .pub{font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .when{font-size:12px;color:var(--ink-faint)}
+  .headline{
+    margin:0;font-size:16.5px;font-weight:700;line-height:1.42;letter-spacing:-.35px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden
+  }
+  .sum{
+    margin:6px 0 0;font-size:13.5px;color:var(--ink-soft);line-height:1.55;letter-spacing:-.2px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+  }
+  mark{background:rgba(255,214,0,.45);color:inherit;border-radius:3px;padding:0 1px}
+  @media (prefers-color-scheme: dark){ mark{background:rgba(255,214,0,.3)} }
+  .go{
+    margin-top:9px;font-size:12px;color:var(--ink-faint);display:inline-flex;align-items:center;gap:4px
+  }
+
+  .more{display:flex;justify-content:center;margin-top:18px}
+  .more button{
+    border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 22px;
+    font-size:14px;font-weight:600;color:var(--ink-soft);cursor:pointer;box-shadow:var(--shadow)
+  }
+  .more button:hover{border-color:var(--brand)}
+
+  /* ── 상태 표시 ────────────────────────── */
+  .skeleton{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .sk-line{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--line) 25%,var(--brand-soft) 37%,var(--line) 63%);
+    background-size:400% 100%;animation:shimmer 1.3s ease infinite;margin:8px 0}
+  @keyframes shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+  .empty,.error{
+    text-align:center;padding:44px 18px;background:var(--card);border:1px dashed var(--line);
+    border-radius:var(--radius);color:var(--ink-soft);font-size:14px
+  }
+  .empty .big,.error .big{font-size:30px;display:block;margin-bottom:10px}
+  .error button{margin-top:14px;border:1px solid var(--line);background:var(--brand);color:#fff;border-radius:10px;padding:9px 16px;cursor:pointer}
+
+  footer{
+    margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-faint);line-height:1.7
+  }
+  footer a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:520px){
+    .brand h1{font-size:19px}
+    .headline{font-size:15.5px}
+    .top-right{width:100%;margin-left:0;justify-content:space-between}
+    select.pub{flex:1 1 120px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">📰</div>
+      <div>
+        <h1>오늘의 국내 뉴스</h1>
+        <p>국내 언론사 최신 기사를 한곳에서 · 하루 세 번 자동 업데이트</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="stamp" id="stamp">불러오는 중…</span>
+      <button class="refresh" id="refresh" type="button" title="새로고침">
+        <span class="ico" aria-hidden="true">⟳</span> 새로고침
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" id="tabs" role="tablist" aria-label="뉴스 카테고리"></nav>
+
+  <div class="tools">
+    <div class="searchbox" id="searchbox">
+      <span class="glass" aria-hidden="true">🔍</span>
+      <input id="q" type="search" placeholder="키워드로 검색 (예: 인공지능, 금리, 교육)" autocomplete="off" aria-label="키워드 검색">
+      <button class="clear" id="clearQ" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <select class="pub" id="pub" aria-label="언론사 선택">
+      <option value="">전체 언론사</option>
+    </select>
+  </div>
+
+  <div class="meta-row">
+    <span id="count">기사를 불러오는 중입니다…</span>
+    <span class="live"><span class="dot" aria-hidden="true"></span><span id="srcInfo"></span></span>
+  </div>
+
+  <ul id="list" aria-live="polite"></ul>
+  <div class="more" id="moreWrap" hidden><button id="more" type="button">기사 더 보기</button></div>
+
+  <footer>
+    <p><b>자료 안내</b> — 이 페이지는 국내 언론사(연합뉴스·매일경제·한국경제·전자신문·SBS·조선일보·경향신문 등)가 공개한 RSS와 Google 뉴스 한국어판을 통해 제목·요약·링크만 모아 보여 줍니다. 기사 저작권은 각 언론사에 있으며, 원문은 기사를 눌러 해당 언론사에서 확인하실 수 있습니다.</p>
+    <p>업데이트: 매일 오전 7시 · 오후 1시 · 오후 7시(한국시간) 자동 수집 · <a href="data/news.json" target="_blank" rel="noopener">수집 데이터(JSON) 보기</a></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var PAGE = 30;
+  var CATS = ["전체", "주요뉴스", "경제", "IT·AI", "사회·교육"];
+  var state = {
+    data: null,
+    cat: "전체",
+    pub: "",
+    q: "",
+    shown: PAGE
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var listEl = $("list");
+  var tabsEl = $("tabs");
+  var qEl = $("q");
+  var pubEl = $("pub");
+  var countEl = $("count");
+  var stampEl = $("stamp");
+  var moreWrap = $("moreWrap");
+  var moreBtn = $("more");
+  var refreshBtn = $("refresh");
+  var srcInfo = $("srcInfo");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function highlight(text) {
+    var safe = esc(text);
+    var q = state.q.trim();
+    if (!q) return safe;
+    var parts = q.split(/\s+/).filter(Boolean).map(function (w) {
+      return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    });
+    if (!parts.length) return safe;
+    try {
+      return safe.replace(new RegExp("(" + parts.join("|") + ")", "gi"), "<mark>$1</mark>");
+    } catch (e) { return safe; }
+  }
+
+  function timeAgo(ts) {
+    var diff = Math.floor(Date.now() / 1000) - ts;
+    if (isNaN(ts)) return "";
+    if (diff < 60) return "방금";
+    if (diff < 3600) return Math.floor(diff / 60) + "분 전";
+    if (diff < 86400) return Math.floor(diff / 3600) + "시간 전";
+    if (diff < 86400 * 7) return Math.floor(diff / 86400) + "일 전";
+    return (new Date(ts * 1000)).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+  }
+
+  function filtered() {
+    var arts = (state.data && state.data.articles) || [];
+    var q = state.q.trim().toLowerCase();
+    var words = q ? q.split(/\s+/).filter(Boolean) : [];
+    return arts.filter(function (a) {
+      if (state.cat !== "전체" && a.category !== state.cat) return false;
+      if (state.pub && a.publisher !== state.pub) return false;
+      if (words.length) {
+        var hay = (a.title + " " + (a.summary || "") + " " + a.publisher).toLowerCase();
+        for (var i = 0; i < words.length; i++) {
+          if (hay.indexOf(words[i]) === -1) return false;
+        }
+      }
+      return true;
+    });
+  }
+
+  function renderTabs() {
+    var counts = { "전체": (state.data && state.data.articles.length) || 0 };
+    if (state.data) {
+      (state.data.articles || []).forEach(function (a) {
+        counts[a.category] = (counts[a.category] || 0) + 1;
+      });
+    }
+    tabsEl.innerHTML = CATS.map(function (c) {
+      var n = counts[c] || 0;
+      return '<button class="tab" role="tab" type="button" data-cat="' + esc(c) + '" aria-selected="' +
+        (state.cat === c) + '">' + esc(c) + ' <span class="n">' + n + "</span></button>";
+    }).join("");
+  }
+
+  function renderList() {
+    var items = filtered();
+    var slice = items.slice(0, state.shown);
+
+    if (!slice.length) {
+      listEl.innerHTML = '<li class="empty"><span class="big">🗞️</span>' +
+        (state.data ? "조건에 맞는 기사가 없습니다.<br>검색어나 필터를 바꿔 보세요." : "기사를 불러오지 못했습니다.") + "</li>";
+    } else {
+      listEl.innerHTML = slice.map(function (a) {
+        var sum = a.summary ? '<p class="sum">' + highlight(a.summary) + "</p>" : "";
+        return '<li class="item"><a href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">' +
+          '<div class="badges"><span class="cat">' + esc(a.category) + "</span>" +
+          '<span class="pub">' + esc(a.publisher) + "</span>" +
+          '<span class="when" title="' + esc(a.published_at) + '">' + esc(timeAgo(a.ts)) + "</span></div>" +
+          '<h2 class="headline">' + highlight(a.title) + "</h2>" + sum +
+          '<span class="go">원문 열기 ↗</span></a></li>';
+      }).join("");
+    }
+
+    var label = state.cat === "전체" ? "전체" : state.cat;
+    var filterNote = (state.pub ? " · " + state.pub : "") + (state.q.trim() ? ' · "' + state.q.trim() + '" 검색' : "");
+    countEl.innerHTML = "<b>" + label + "</b> " + items.length + "건" + esc(filterNote);
+
+    moreWrap.hidden = items.length <= state.shown;
+    if (!moreWrap.hidden) {
+      moreBtn.textContent = "기사 더 보기 (" + (items.length - state.shown) + "건)";
+    }
+  }
+
+  function renderPublishers() {
+    var sources = (state.data && state.data.sources) || [];
+    var current = state.pub;
+    pubEl.innerHTML = '<option value="">전체 언론사</option>' + sources.map(function (s) {
+      return '<option value="' + esc(s.name) + '">' + esc(s.name) + " (" + s.count + ")</option>";
+    }).join("");
+    pubEl.value = current;
+  }
+
+  function renderAll() {
+    renderTabs();
+    renderPublishers();
+    renderList();
+  }
+
+  function skeletons() {
+    listEl.innerHTML = new Array(4).join("|").split("|").map(function () {
+      return '<li class="skeleton"><div class="sk-line" style="width:32%"></div>' +
+        '<div class="sk-line" style="width:92%;height:16px"></div>' +
+        '<div class="sk-line" style="width:70%"></div></li>';
+    }).join("");
+  }
+
+  function load(bust) {
+    var url = "data/news.json" + (bust ? "?v=" + Date.now() : "");
+    fetch(url, { cache: bust ? "reload" : "default" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        state.data = data;
+        state.shown = PAGE;
+        stampEl.textContent = "업데이트 " + (data.updated_at_kst || "");
+        srcInfo.textContent = data.feeds_ok ? data.feeds_ok + "/" + data.feeds_total + "개 피드 정상" : "";
+        renderAll();
+      })
+      .catch(function (err) {
+        stampEl.textContent = "불러오기 실패";
+        srcInfo.textContent = "";
+        countEl.textContent = "";
+        moreWrap.hidden = true;
+        listEl.innerHTML = '<li class="error"><span class="big">⚠️</span>뉴스 데이터를 불러오지 못했습니다.<br>' +
+          '<span style="font-size:12.5px">(' + esc(err.message) + ")</span><br>" +
+          '<button type="button" id="retry">다시 시도</button></li>';
+        var retry = document.getElementById("retry");
+        if (retry) retry.onclick = function () { skeletons(); load(true); };
+      })
+      .finally(function () {
+        refreshBtn.disabled = false;
+        refreshBtn.classList.remove("busy");
+      });
+  }
+
+  // ── 이벤트 ─────────────────────────────
+  tabsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".tab");
+    if (!btn) return;
+    state.cat = btn.getAttribute("data-cat");
+    state.shown = PAGE;
+    renderTabs();
+    renderList();
+    window.scrollTo({ top: Math.max(0, tabsEl.getBoundingClientRect().top + window.scrollY - 12), behavior: "smooth" });
+  });
+
+  var timer = null;
+  qEl.addEventListener("input", function () {
+    var box = $("searchbox");
+    box.classList.toggle("has-text", qEl.value.length > 0);
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      state.q = qEl.value;
+      state.shown = PAGE;
+      renderList();
+    }, 140);
+  });
+  $("clearQ").addEventListener("click", function () {
+    qEl.value = "";
+    $("searchbox").classList.remove("has-text");
+    state.q = "";
+    state.shown = PAGE;
+    renderList();
+    qEl.focus();
+  });
+
+  pubEl.addEventListener("change", function () {
+    state.pub = pubEl.value;
+    state.shown = PAGE;
+    renderList();
+  });
+
+  moreBtn.addEventListener("click", function () {
+    state.shown += PAGE;
+    renderList();
+  });
+
+  refreshBtn.addEventListener("click", function () {
+    refreshBtn.disabled = true;
+    refreshBtn.classList.add("busy");
+    load(true);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== qEl && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      qEl.focus();
+    }
+    if (e.key === "Escape" && document.activeElement === qEl) {
+      qEl.value = "";
+      state.q = "";
+      $("searchbox").classList.remove("has-text");
+      renderList();
+    }
+  });
+
+  // 1분마다 "n분 전" 표시 갱신
+  setInterval(function () { if (state.data) renderList(); }, 60000);
+
+  skeletons();
+  load(false);
+})();
+</script>
+</body>
+</html>
