@@ -280,7 +280,7 @@
     var arts = (state.data && state.data.articles) || [];
     var q = state.q.trim().toLowerCase();
     var words = q ? q.split(/\s+/).filter(Boolean) : [];
-    return arts.filter(function (a) {
+    var out = arts.filter(function (a) {
       if (state.cat !== "전체" && a.category !== state.cat) return false;
       if (state.pub && a.publisher !== state.pub) return false;
       if (words.length) {
@@ -291,6 +291,12 @@
       }
       return true;
     });
+    if (state.cat === "전체") {
+      out.sort(function (a, b) { return b.ts - a.ts; });
+    } else {
+      out.sort(function (a, b) { return (a.rank || 0) - (b.rank || 0); });
+    }
+    return out;
   }
 
   function renderTabs() {

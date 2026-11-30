@@ -332,22 +332,37 @@ def main() -> int:
         pool = [a for a in deduped if a["category"] == category]
         bucket: list[dict] = []
         per_pub: dict[str, int] = {}
+        deferred: list[dict] = []
+        last_pub, run = None, 0
         for art in pool:
             if len(bucket) >= MAX_PER_CATEGORY:
                 break
             if per_pub.get(art["publisher"], 0) >= MAX_PER_PUBLISHER:
                 continue
+            # 같은 언론사 기사가 연속으로 2건을 넘지 않게 섞는다
+            if art["publisher"] == last_pub and run >= 2:
+                deferred.append(art)
+                continue
             per_pub[art["publisher"]] = per_pub.get(art["publisher"], 0) + 1
+            run = run + 1 if art["publisher"] == last_pub else 1
+            last_pub = art["publisher"]
             bucket.append(art)
-        # 언론사 상한 때문에 자리가 남았다면 남은 기사로 채운다
+        # 언론사 상한·연속 제한 때문에 자리가 남았다면 남은 기사로 채운다
         if len(bucket) < MAX_PER_CATEGORY:
             chosen = {id(a) for a in bucket}
-            for art in pool:
+            for art in list(deferred) + [a for a in pool if id(a) not in chosen]:
                 if len(bucket) >= MAX_PER_CATEGORY:
                     break
-                if id(art) not in chosen:
-                    bucket.append(art)
-        bucket.sort(key=lambda a: (a["ts"], a["title"]), reverse=True)
+                if id(art) in chosen:
+                    continue
+                if per_pub.get(art["publisher"], 0) >= MAX_PER_PUBLISHER:
+                    continue
+                per_pub[art["publisher"]] = per_pub.get(art["publisher"], 0) + 1
+                bucket.append(art)
+                chosen.add(id(art))
+        # 카테고리 안에서는 수집 순서(최신순 + 언론사 섞기)를 그대로 유지한다
+        for idx, art in enumerate(bucket):
+            art["_rank"] = idx
         final.extend(bucket)
 
     # 전체 목록은 최신순으로 다시 정렬해 상한 적용
@@ -368,6 +383,7 @@ def main() -> int:
                 "published_at": art["published_at"],
                 "published_iso": art["published_iso"],
                 "ts": art["ts"],
+                "rank": art.get("_rank", 0),
             }
         )
 
