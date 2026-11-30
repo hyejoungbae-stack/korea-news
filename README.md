@@ -1,11 +1,18 @@
 # 오늘의 국내 뉴스 (korea-news)
 
 국내 언론사의 최신 뉴스를 카테고리별로 모아 보는 정적 뉴스 사이트입니다.
-GitHub Actions가 하루 세 번(한국시간 07·13·19시) RSS를 수집해 `data/news.json`을 갱신하고,
-GitHub Pages가 그 파일을 그대로 보여 줍니다.
+`scripts/fetch_news.py`가 RSS를 모아 `data/news.json`을 만들고, GitHub Pages가
+그 파일을 그대로 보여 줍니다.
 
 - 사이트: https://hyejoungbae-stack.github.io/korea-news/
 - 데이터: https://hyejoungbae-stack.github.io/korea-news/data/news.json
+
+## 브랜치
+
+| 브랜치 | 역할 |
+| --- | --- |
+| `main` | 원본(사이트 코드·수집 스크립트·데이터) |
+| `gh-pages` | GitHub Pages가 실제로 내보내는 사본. 갱신할 때 `main` 내용을 그대로 밀어 넣습니다. |
 
 ## 구성
 
@@ -23,32 +30,36 @@ GitHub Pages가 그 파일을 그대로 보여 줍니다.
 - IT·AI: 전자신문 오늘의뉴스·속보, 한국경제 IT, ITWorld Korea, Google 뉴스 기술
 - 사회·교육: 연합뉴스 사회, 한국경제 사회, SBS 사회, Google 뉴스 대한민국
 
-## 직접 실행
+## 직접 갱신
 
 ```bash
 python3 scripts/fetch_news.py
+git add data/news.json && git commit -m "뉴스 갱신" && git push origin main
+git push origin main:gh-pages --force
 ```
 
-`data/news.json`이 갱신됩니다. (표준 라이브러리만 사용하므로 별도 설치가 필요 없습니다.)
+표준 라이브러리만 사용하므로 별도 설치가 필요 없습니다.
 
-## 수동으로 새로고침
+## 자동 갱신
 
-GitHub 저장소 → **Actions** → **뉴스 자동 수집** → **Run workflow**.
+`.github/workflows/update-news.yml`이 저장소에 있으면 매일 한국시간 07·13·19시에
+자동으로 수집해 커밋합니다. 지금 바로 실행하려면 **Actions** → **뉴스 자동 수집** →
+**Run workflow**.
 
 ## 데이터 형식
 
 ```json
 {
-  "updated_at_kst": "2026-11-30 14:10 KST",
-  "updated_at_iso": "2026-11-30T14:10:03+09:00",
+  "updated_at_kst": "2026-11-30 14:15 KST",
+  "updated_at_iso": "2026-11-30T14:15:03+09:00",
   "total_count": 260,
-  "categories": [{"key": "전체", "count": 260}, ...],
-  "sources": [{"name": "연합뉴스", "count": 42}, ...],
-  "feeds": [{"feed": "연합뉴스", "status": 200, "items": 120, "collected": 120}, ...],
+  "categories": [{"key": "전체", "count": 260}],
+  "sources": [{"name": "연합뉴스", "count": 42}],
+  "feeds": [{"feed": "연합뉴스", "status": 200, "items": 120, "collected": 120}],
   "articles": [
     {
       "id": 1, "title": "...", "summary": "...", "link": "https://...",
-      "publisher": "연합뉴스", "category": "주요뉴스",
+      "publisher": "연합뉴스", "category": "주요뉴스", "rank": 0,
       "published_at": "2026-11-30 14:06", "published_iso": "2026-11-30T14:06+09:00", "ts": 1764479164
     }
   ]
