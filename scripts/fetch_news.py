@@ -3,8 +3,10 @@
 """국내 한국어 뉴스 RSS 수집기.
 
 - 국내 언론사 공식 RSS + Google 뉴스 한국어판 RSS에서 기사를 모읍니다.
-- 카테고리(주요뉴스 / 경제 / IT·AI / 사회·교육)별로 분류하고 중복을 제거한 뒤
+- 카테고리(주요뉴스 / 경제 / IT·AI / 사회·교육 / AI)별로 분류하고 중복을 제거한 뒤
   최신순으로 정렬해 data/news.json 으로 저장합니다.
+- AI 전용 피드와 AI 키워드 판별을 함께 써서 AI 관련 기사는 'AI' 카테고리로 모읍니다.
+  화면의 '일반뉴스 ↔ 최신 AI뉴스' 토글이 이 구분을 그대로 사용합니다.
 - 외부 패키지 없이 파이썬 표준 라이브러리만 사용합니다 (GitHub Actions에서 바로 실행).
 """
 
@@ -33,9 +35,11 @@ except Exception:  # pragma: no cover
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(ROOT, "data", "news.json")
 
-MAX_PER_CATEGORY = 70      # 카테고리당 최대 기사 수
+MAX_PER_CATEGORY = 65      # 일반 카테고리당 최대 기사 수 (주요뉴스/경제/IT·AI/사회·교육)
+MAX_AI = 60                # AI 카테고리 최대 기사 수
 MAX_PER_PUBLISHER = 14     # 카테고리 안에서 한 언론사가 차지할 수 있는 최대 기사 수
-MAX_TOTAL = 260            # 전체 최대 기사 수
+MAX_PER_PUBLISHER_AI = 10  # AI 카테고리에서 한 언론사 최대 기사 수
+MAX_TOTAL = 325            # 전체 최대 기사 수
 MIN_ARTICLES = 20          # 이보다 적으면 수집 실패로 간주하고 기존 파일을 유지
 
 USER_AGENT = (
@@ -46,6 +50,8 @@ USER_AGENT = (
 FALLBACK_USER_AGENTS = ["curl/8.5.0"]
 
 CATEGORIES = ["주요뉴스", "경제", "IT·AI", "사회·교육"]
+AI_CATEGORY = "AI"
+CATEGORIES_ALL = CATEGORIES + [AI_CATEGORY]
 
 # (표시 이름, RSS 주소, 카테고리, Google 뉴스 여부)
 FEEDS = [
@@ -73,6 +79,27 @@ FEEDS = [
     ("한국경제", "https://www.hankyung.com/feed/society", "사회·교육", False),
     ("SBS 뉴스", "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=03&plink=RSSREADER", "사회·교육", False),
     ("Google 뉴스", "https://news.google.com/rss/headlines/section/topic/NATION?hl=ko&gl=KR&ceid=KR:ko", "사회·교육", True),
+    # AI 전용 -------------------------------------------------------------
+    # 화면의 '최신 AI뉴스' 토글용. 키워드 검색 피드는 최근 3일 기사만 받는다.
+    (
+        "Google 뉴스",
+        "https://news.google.com/rss/search?q=%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5+when%3A3d&hl=ko&gl=KR&ceid=KR:ko",
+        "AI",
+        True,
+    ),
+    (
+        "Google 뉴스",
+        "https://news.google.com/rss/search?q=%22%EC%83%9D%EC%84%B1%ED%98%95+AI%22+OR+%EC%B1%97GPT+OR+LLM+OR+%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8+when%3A3d&hl=ko&gl=KR&ceid=KR:ko",
+        "AI",
+        True,
+    ),
+    (
+        "Google 뉴스",
+        "https://news.google.com/rss/search?q=%EC%98%A4%ED%94%88AI+OR+%EC%97%94%EB%B9%84%EB%94%94%EC%95%84+OR+AI%EB%B0%98%EB%8F%84%EC%B2%B4+OR+NPU+when%3A3d&hl=ko&gl=KR&ceid=KR:ko",
+        "AI",
+        True,
+    ),
+    ("AI타임스", "https://www.aitimes.com/rss/allArticle.xml", "AI", False),
 ]
 
 TAG_RE = re.compile(r"<[^>]+>")
@@ -93,6 +120,45 @@ SKIP_LINK_PARTS = (
     "/news/world/",
     "/sports/",
 )
+
+
+# ── AI 기사 판별 ────────────────────────────────────────────────────────
+# 화면의 '최신 AI뉴스' 토글은 이 판별 결과(category == "AI")를 그대로 쓴다.
+# 통신·게임·가전 같은 일반 IT 기사는 여기에 걸리지 않아 일반뉴스로 남는다.
+AI_KEYWORDS_KO = (
+    "인공지능", "생성형", "생성AI", "생성 AI", "초거대", "거대언어모델", "언어모델",
+    "머신러닝", "딥러닝", "에이전트", "피지컬AI", "피지컬 AI", "AI반도체", "AI 반도체",
+    "온디바이스", "멀티모달", "파운데이션 모델", "AI모델", "AI 모델",
+    "AI전환", "AI 전환", "AI팩토리", "AI 팩토리", "AI데이터센터", "AI 데이터센터",
+    "AI인재", "AI 인재", "AI윤리", "AI 윤리", "AI규제", "AI 규제", "AI기본법", "AI 기본법",
+    "오픈AI", "챗GPT", "코파일럿", "제미나이", "퍼플렉시티", "미드저니",
+    "딥시크", "앤트로픽", "허깅페이스", "스테이블디퓨전", "추론모델",
+)
+AI_KEYWORDS_EN = (
+    r"AI", r"AGI", r"LLMs?", r"sLLM", r"ChatGPT", r"GPT-?[0-9]", r"OpenAI", r"Claude",
+    r"Gemini", r"Copilot", r"Perplexity", r"Anthropic", r"Midjourney", r"Hugging\s?Face",
+    r"Machine\s?Learning", r"Deep\s?Learning", r"NPU", r"TPU", r"Multimodal", r"GenAI",
+    r"Agentic", r"RAG", r"Llama",
+)
+AI_RE = re.compile(
+    "|".join(
+        [re.escape(k) for k in AI_KEYWORDS_KO]
+        + [r"(?<![A-Za-z0-9])" + k + r"(?![A-Za-z0-9])" for k in AI_KEYWORDS_EN]
+    )
+)
+
+
+# AI 전문 매체는 기사 전체를 AI 뉴스로 본다.
+AI_DEDICATED_SOURCES = ("AI타임스",)
+
+
+def is_ai_article(art: dict) -> bool:
+    """제목에 AI 관련 표현이 있으면 AI 기사로 본다.
+
+    요약까지 보면 사진 설명 등에 스쳐 나온 'AI' 때문에 일반 기사가 AI 뉴스로
+    끌려오므로 제목만 판단한다.
+    """
+    return bool(AI_RE.search(art["title"]))
 
 
 def log(msg: str) -> None:
@@ -325,19 +391,47 @@ def main() -> int:
         log(f"[중단] 수집된 기사가 {len(deduped)}건뿐이라 data/news.json을 덮어쓰지 않습니다.")
         return 1
 
+    # ── AI 기사 분류 (AI 피드 기사 + 일반 피드의 AI 키워드 기사) ─────────
+    # AI 피드라도 키워드가 맞지 않으면(예: 엔비디아 주가 기사) AI 뉴스에서 뺀다.
+    # 단 AI 전문 매체는 모든 기사를 AI 뉴스로 본다.
+    ai_from_general = 0
+    ai_feed_kept = 0
+    ai_feed_dropped = 0
+    classified: list[dict] = []
+    for art in deduped:
+        art["topic"] = art["category"]  # 원래 수집 섹션 (표시용)
+        if art["category"] == AI_CATEGORY:
+            if art["source_feed"] in AI_DEDICATED_SOURCES or is_ai_article(art):
+                ai_feed_kept += 1
+                classified.append(art)
+            else:
+                ai_feed_dropped += 1
+            continue
+        if is_ai_article(art):
+            art["category"] = AI_CATEGORY
+            ai_from_general += 1
+        classified.append(art)
+    deduped = classified
+    log(
+        f"[AI 분류] AI 전용 피드 {ai_feed_kept}건(제외 {ai_feed_dropped}건) "
+        f"+ 일반 피드 키워드 {ai_from_general}건 = {ai_feed_kept + ai_from_general}건"
+    )
+
     # ── 카테고리별 최신순 정렬 → 언론사 편중을 막으며 상한 적용 ─────────
     deduped.sort(key=lambda a: (a["ts"], a["title"]), reverse=True)
     final: list[dict] = []
-    for category in CATEGORIES:
+    for category in CATEGORIES_ALL:
+        limit = MAX_AI if category == AI_CATEGORY else MAX_PER_CATEGORY
+        pub_cap = MAX_PER_PUBLISHER_AI if category == AI_CATEGORY else MAX_PER_PUBLISHER
         pool = [a for a in deduped if a["category"] == category]
         bucket: list[dict] = []
         per_pub: dict[str, int] = {}
         deferred: list[dict] = []
         last_pub, run = None, 0
         for art in pool:
-            if len(bucket) >= MAX_PER_CATEGORY:
+            if len(bucket) >= limit:
                 break
-            if per_pub.get(art["publisher"], 0) >= MAX_PER_PUBLISHER:
+            if per_pub.get(art["publisher"], 0) >= pub_cap:
                 continue
             # 같은 언론사 기사가 연속으로 2건을 넘지 않게 섞는다
             if art["publisher"] == last_pub and run >= 2:
@@ -348,14 +442,14 @@ def main() -> int:
             last_pub = art["publisher"]
             bucket.append(art)
         # 언론사 상한·연속 제한 때문에 자리가 남았다면 남은 기사로 채운다
-        if len(bucket) < MAX_PER_CATEGORY:
+        if len(bucket) < limit:
             chosen = {id(a) for a in bucket}
             for art in list(deferred) + [a for a in pool if id(a) not in chosen]:
-                if len(bucket) >= MAX_PER_CATEGORY:
+                if len(bucket) >= limit:
                     break
                 if id(art) in chosen:
                     continue
-                if per_pub.get(art["publisher"], 0) >= MAX_PER_PUBLISHER:
+                if per_pub.get(art["publisher"], 0) >= pub_cap:
                     continue
                 per_pub[art["publisher"]] = per_pub.get(art["publisher"], 0) + 1
                 bucket.append(art)
@@ -380,6 +474,8 @@ def main() -> int:
                 "link": art["link"],
                 "publisher": art["publisher"],
                 "category": art["category"],
+                "topic": art.get("topic", art["category"]),
+                "is_ai": art["category"] == AI_CATEGORY,
                 "published_at": art["published_at"],
                 "published_iso": art["published_iso"],
                 "ts": art["ts"],
@@ -396,7 +492,8 @@ def main() -> int:
         for name, count in sorted(pub_counts.items(), key=lambda kv: (-kv[1], kv[0]))
     ]
 
-    cat_counts = {c: sum(1 for a in articles if a["category"] == c) for c in CATEGORIES}
+    cat_counts = {c: sum(1 for a in articles if a["category"] == c) for c in CATEGORIES_ALL}
+    general_count = sum(1 for a in articles if a["category"] != AI_CATEGORY)
     finished = datetime.now(KST)
     feeds_ok = sum(1 for f in feed_status if f["status"] == 200)
 
@@ -405,7 +502,9 @@ def main() -> int:
         "updated_at_iso": finished.isoformat(timespec="seconds"),
         "total_count": len(articles),
         "categories": [{"key": "전체", "count": len(articles)}]
-        + [{"key": c, "count": cat_counts[c]} for c in CATEGORIES],
+        + [{"key": c, "count": cat_counts[c]} for c in CATEGORIES_ALL],
+        "general_count": general_count,
+        "ai_count": cat_counts[AI_CATEGORY],
         "sources": sources,
         "feeds": feed_status,
         "feeds_ok": feeds_ok,
@@ -419,7 +518,7 @@ def main() -> int:
 
     log(
         f"[완료] {len(articles)}건 저장 · 카테고리 "
-        + ", ".join(f"{c} {cat_counts[c]}" for c in CATEGORIES)
+        + ", ".join(f"{c} {cat_counts[c]}" for c in CATEGORIES_ALL)
         + f" · 피드 {feeds_ok}/{len(feed_status)} 정상 · {OUT_PATH}"
     )
     top_sources = ", ".join("%s %d" % (s["name"], s["count"]) for s in sources[:12])

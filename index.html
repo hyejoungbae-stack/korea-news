@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>오늘의 국내 뉴스 · 주요뉴스·경제·IT·AI·사회</title>
-<meta name="description" content="연합뉴스·매일경제·한국경제·전자신문·SBS 등 국내 언론사의 최신 뉴스를 한 화면에서 카테고리별로 모아 봅니다. 하루 세 번 자동 업데이트.">
+<title>오늘의 국내 뉴스 · 일반뉴스·최신 AI뉴스</title>
+<meta name="description" content="연합뉴스·매일경제·한국경제·전자신문·SBS 등 국내 언론사의 최신 뉴스를 일반뉴스와 최신 AI뉴스로 나눠 토글로 모아 봅니다. 하루 세 번 자동 업데이트.">
 <meta name="theme-color" content="#12385e">
 <meta property="og:title" content="오늘의 국내 뉴스">
-<meta property="og:description" content="국내 언론사 최신 뉴스를 주요뉴스·경제·IT·AI·사회로 모아 보는 페이지">
+<meta property="og:description" content="국내 언론사 최신 뉴스를 일반뉴스·최신 AI뉴스로 나눠 보는 페이지">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2312385e'/%3E%3Cpath d='M26 30h34a6 6 0 0 1 6 6v12h8v22H32V30z' fill='%23fff'/%3E%3Cpath d='M34 40h24M34 50h24M34 60h14' stroke='%2312385e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -66,11 +66,42 @@
   .refresh.busy .ico{animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
+  /* ── 일반뉴스 / 최신 AI뉴스 토글 ───────── */
+  .modes-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+  .modes{
+    display:inline-flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;box-shadow:var(--shadow)
+  }
+  .mode{
+    display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;border-radius:999px;
+    padding:9px 15px;font-size:14px;font-weight:800;letter-spacing:-.3px;color:var(--ink-soft);cursor:pointer;
+    white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s
+  }
+  .mode:hover{color:var(--ink)}
+  .mode .em{font-size:15px;line-height:1}
+  .mode .n{
+    font-size:11.5px;font-weight:800;color:var(--ink-faint);background:var(--bg);border-radius:999px;
+    padding:1px 7px;min-width:22px;text-align:center;transition:background .18s,color .18s
+  }
+  .mode[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 3px 10px rgba(18,56,94,.28)}
+  .mode[aria-selected="true"] .n{background:rgba(255,255,255,.22);color:#fff}
+  .mode:focus-visible{outline:3px solid var(--brand-soft);outline-offset:2px}
+  @media (prefers-color-scheme: dark){
+    .mode[aria-selected="true"]{background:#2b4f75;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+  }
+  .mode-hint{flex:1 1 180px;margin:0;font-size:12px;color:var(--ink-faint);text-align:right;letter-spacing:-.1px}
+  @media (max-width:560px){
+    .modes{width:100%}
+    .mode{flex:1 1 0;justify-content:center;padding:10px 6px;font-size:13px;gap:5px}
+    .mode-hint{flex:1 1 100%;text-align:center;margin-top:-2px}
+  }
+
   /* ── 카테고리 탭 ──────────────────────── */
   .tabs{
     display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin:0 -16px 10px;padding-left:16px;padding-right:16px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch;
   }
+  .tabs[hidden]{display:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{
     flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;
@@ -195,6 +226,18 @@
 </header>
 
 <main class="wrap">
+  <div class="modes-row">
+    <div class="modes" id="modes" role="tablist" aria-label="뉴스 보기 선택">
+      <button class="mode" type="button" role="tab" data-mode="general" aria-selected="true">
+        <span class="em" aria-hidden="true">📰</span><span>일반뉴스</span><span class="n" id="nGeneral">–</span>
+      </button>
+      <button class="mode" type="button" role="tab" data-mode="ai" aria-selected="false">
+        <span class="em" aria-hidden="true">🤖</span><span>최신 AI뉴스</span><span class="n" id="nAi">–</span>
+      </button>
+    </div>
+    <p class="mode-hint" id="modeHint">주요뉴스·경제·IT·사회를 한 번에</p>
+  </div>
+
   <nav class="tabs" id="tabs" role="tablist" aria-label="뉴스 카테고리"></nav>
 
   <div class="tools">
@@ -219,6 +262,7 @@
   <footer>
     <p><b>자료 안내</b> — 이 페이지는 국내 언론사(연합뉴스·매일경제·한국경제·전자신문·SBS·조선일보·경향신문 등)가 공개한 RSS와 Google 뉴스 한국어판을 통해 제목·요약·링크만 모아 보여 줍니다. 기사 저작권은 각 언론사에 있으며, 원문은 기사를 눌러 해당 언론사에서 확인하실 수 있습니다.</p>
     <p>하루 세 번(오전 7시 · 오후 1시 · 오후 7시, 한국시간) 국내 언론사의 새 기사를 모읍니다. 화면 위쪽 <b>업데이트</b> 시각이 마지막 수집 시각입니다. · <a href="data/news.json" target="_blank" rel="noopener">수집 데이터(JSON) 보기</a></p>
+    <p><b>일반뉴스 / 최신 AI뉴스</b> — 위 토글로 뉴스를 나눠 볼 수 있습니다. ‘최신 AI뉴스’에는 제목에 AI·인공지능·생성형·챗GPT·LLM·에이전트·NPU 같은 AI 관련 표현이 있는 기사와 AI 전문 매체 기사를 최신 발행 시각순으로 모읍니다.</p>
   </footer>
 </main>
 
@@ -227,9 +271,11 @@
   "use strict";
 
   var PAGE = 30;
-  var CATS = ["전체", "주요뉴스", "경제", "IT·AI", "사회·교육"];
+  var GENERAL_CATS = ["전체", "주요뉴스", "경제", "IT·AI", "사회·교육"];
+  var MODE_KEY = "korea-news-mode";
   var state = {
     data: null,
+    mode: "general",   // "general" | "ai"
     cat: "전체",
     pub: "",
     q: "",
@@ -239,6 +285,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var listEl = $("list");
   var tabsEl = $("tabs");
+  var modesEl = $("modes");
   var qEl = $("q");
   var pubEl = $("pub");
   var countEl = $("count");
@@ -277,12 +324,34 @@
     return (new Date(ts * 1000)).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
   }
 
+  // ── 토글 상태 ─────────────────────────────
+  function isAi(a) { return a.is_ai === true || a.category === "AI"; }
+  function inMode(a) { return state.mode === "ai" ? isAi(a) : !isAi(a); }
+  function allArticles() { return (state.data && state.data.articles) || []; }
+  function modeArticles() { return allArticles().filter(inMode); }
+
+  function setMode(mode, silent) {
+    if (mode !== "ai") mode = "general";
+    if (state.mode === mode && silent !== "force-apply") return;
+    state.mode = mode;
+    state.cat = "전체";
+    state.pub = "";
+    state.shown = PAGE;
+    try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
+    try {
+      var h = mode === "ai" ? "#ai" : "#general";
+      if (location.hash !== h) history.replaceState(null, "", h);
+    } catch (e) {}
+    renderAll();
+    if (!silent) {
+      window.scrollTo({ top: Math.max(0, modesEl.getBoundingClientRect().top + window.scrollY - 10), behavior: "smooth" });
+    }
+  }
+
   function filtered() {
-    var arts = (state.data && state.data.articles) || [];
-    var q = state.q.trim().toLowerCase();
-    var words = q ? q.split(/\s+/).filter(Boolean) : [];
-    var out = arts.filter(function (a) {
-      if (state.cat !== "전체" && a.category !== state.cat) return false;
+    var words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var out = modeArticles().filter(function (a) {
+      if (state.mode === "general" && state.cat !== "전체" && a.category !== state.cat) return false;
       if (state.pub && a.publisher !== state.pub) return false;
       if (words.length) {
         var hay = (a.title + " " + (a.summary || "") + " " + a.publisher).toLowerCase();
@@ -292,26 +361,57 @@
       }
       return true;
     });
-    if (state.cat === "전체") {
-      out.sort(function (a, b) { return b.ts - a.ts; });
+    if (state.mode === "ai" || state.cat === "전체") {
+      out.sort(function (a, b) { return b.ts - a.ts; });   // 최신 발행순
     } else {
       out.sort(function (a, b) { return (a.rank || 0) - (b.rank || 0); });
     }
     return out;
   }
 
-  function renderTabs() {
-    var counts = { "전체": (state.data && state.data.articles.length) || 0 };
-    if (state.data) {
-      (state.data.articles || []).forEach(function (a) {
-        counts[a.category] = (counts[a.category] || 0) + 1;
-      });
+  function renderModes() {
+    var arts = allArticles();
+    var ai = 0;
+    arts.forEach(function (a) { if (isAi(a)) ai++; });
+    $("nGeneral").textContent = state.data ? (arts.length - ai) : "–";
+    $("nAi").textContent = state.data ? ai : "–";
+    var btns = modesEl.querySelectorAll(".mode");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-selected", btns[i].getAttribute("data-mode") === state.mode ? "true" : "false");
     }
-    tabsEl.innerHTML = CATS.map(function (c) {
+    modesEl.setAttribute("aria-label", state.mode === "ai" ? "뉴스 보기 선택 — 최신 AI뉴스" : "뉴스 보기 선택 — 일반뉴스");
+    $("modeHint").textContent = state.mode === "ai"
+      ? "AI 관련 기사만 최신 발행순으로"
+      : "주요뉴스·경제·IT·사회를 한 번에";
+    qEl.placeholder = state.mode === "ai"
+      ? "AI 뉴스에서 키워드 검색 (예: 챗GPT, 반도체)"
+      : "키워드로 검색 (예: 인공지능, 금리, 교육)";
+  }
+
+  function renderTabs() {
+    if (state.mode === "ai") { tabsEl.hidden = true; tabsEl.innerHTML = ""; return; }
+    tabsEl.hidden = false;
+    var set = modeArticles();
+    var counts = { "전체": set.length };
+    set.forEach(function (a) { counts[a.category] = (counts[a.category] || 0) + 1; });
+    tabsEl.innerHTML = GENERAL_CATS.map(function (c) {
       var n = counts[c] || 0;
       return '<button class="tab" role="tab" type="button" data-cat="' + esc(c) + '" aria-selected="' +
         (state.cat === c) + '">' + esc(c) + ' <span class="n">' + n + "</span></button>";
     }).join("");
+  }
+
+  function renderPublishers() {
+    var counts = {};
+    modeArticles().forEach(function (a) { counts[a.publisher] = (counts[a.publisher] || 0) + 1; });
+    var names = Object.keys(counts).sort(function (a, b) {
+      return counts[b] - counts[a] || a.localeCompare(b, "ko");
+    });
+    if (state.pub && !counts[state.pub]) state.pub = "";
+    pubEl.innerHTML = '<option value="">전체 언론사</option>' + names.map(function (n) {
+      return '<option value="' + esc(n) + '">' + esc(n) + " (" + counts[n] + ")</option>";
+    }).join("");
+    pubEl.value = state.pub;
   }
 
   function renderList() {
@@ -319,13 +419,19 @@
     var slice = items.slice(0, state.shown);
 
     if (!slice.length) {
-      listEl.innerHTML = '<li class="empty"><span class="big">🗞️</span>' +
-        (state.data ? "조건에 맞는 기사가 없습니다.<br>검색어나 필터를 바꿔 보세요." : "기사를 불러오지 못했습니다.") + "</li>";
+      var icon = state.mode === "ai" ? "🤖" : "🗞️";
+      var msg = state.data
+        ? (state.mode === "ai"
+            ? "조건에 맞는 AI 뉴스가 없습니다.<br>검색어나 언론사 필터를 바꿔 보세요."
+            : "조건에 맞는 기사가 없습니다.<br>검색어나 필터를 바꿔 보세요.")
+        : "기사를 불러오지 못했습니다.";
+      listEl.innerHTML = '<li class="empty"><span class="big">' + icon + "</span>" + msg + "</li>";
     } else {
       listEl.innerHTML = slice.map(function (a) {
         var sum = a.summary ? '<p class="sum">' + highlight(a.summary) + "</p>" : "";
+        var badge = state.mode === "ai" ? "" : '<span class="cat">' + esc(a.category) + "</span>";
         return '<li class="item"><a href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">' +
-          '<div class="badges"><span class="cat">' + esc(a.category) + "</span>" +
+          '<div class="badges">' + badge +
           '<span class="pub">' + esc(a.publisher) + "</span>" +
           '<span class="when" title="' + esc(a.published_at) + '">' + esc(timeAgo(a.ts)) + "</span></div>" +
           '<h2 class="headline">' + highlight(a.title) + "</h2>" + sum +
@@ -333,9 +439,9 @@
       }).join("");
     }
 
-    var label = state.cat === "전체" ? "전체" : state.cat;
+    var label = state.mode === "ai" ? "최신 AI뉴스" : (state.cat === "전체" ? "전체" : state.cat);
     var filterNote = (state.pub ? " · " + state.pub : "") + (state.q.trim() ? ' · "' + state.q.trim() + '" 검색' : "");
-    countEl.innerHTML = "<b>" + label + "</b> " + items.length + "건" + esc(filterNote);
+    countEl.innerHTML = "<b>" + esc(label) + "</b> " + items.length + "건" + esc(filterNote);
 
     moreWrap.hidden = items.length <= state.shown;
     if (!moreWrap.hidden) {
@@ -343,16 +449,8 @@
     }
   }
 
-  function renderPublishers() {
-    var sources = (state.data && state.data.sources) || [];
-    var current = state.pub;
-    pubEl.innerHTML = '<option value="">전체 언론사</option>' + sources.map(function (s) {
-      return '<option value="' + esc(s.name) + '">' + esc(s.name) + " (" + s.count + ")</option>";
-    }).join("");
-    pubEl.value = current;
-  }
-
   function renderAll() {
+    renderModes();
     renderTabs();
     renderPublishers();
     renderList();
@@ -398,6 +496,12 @@
   }
 
   // ── 이벤트 ─────────────────────────────
+  modesEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".mode");
+    if (!btn) return;
+    setMode(btn.getAttribute("data-mode"));
+  });
+
   tabsEl.addEventListener("click", function (e) {
     var btn = e.target.closest(".tab");
     if (!btn) return;
@@ -458,8 +562,21 @@
     }
   });
 
+  window.addEventListener("hashchange", function () {
+    var m = location.hash.replace("#", "");
+    if (m === "ai" || m === "general") setMode(m, true);
+  });
+
   // 1분마다 "n분 전" 표시 갱신
   setInterval(function () { if (state.data) renderList(); }, 60000);
+
+  // 시작 모드: 주소(#ai)·저장된 선택 → 기본 일반뉴스
+  (function initMode() {
+    var h = location.hash.replace("#", "");
+    var saved = "";
+    try { saved = localStorage.getItem(MODE_KEY) || ""; } catch (e) {}
+    state.mode = h === "ai" || h === "general" ? h : (saved === "ai" ? "ai" : "general");
+  })();
 
   skeletons();
   load(false);
