@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>오늘의 국내 뉴스 · 일반뉴스·오늘의 AI뉴스</title>
-<meta name="description" content="연합뉴스·매일경제·한국경제·전자신문·SBS 등 국내 언론사의 최신 뉴스를 일반뉴스와 오늘의 AI뉴스로 나눠 토글로 모아 봅니다. 하루 세 번 자동 업데이트.">
+<title>오늘 뉴스 · AI 뉴스·일반뉴스</title>
+<meta name="description" content="연합뉴스·매일경제·한국경제·전자신문·SBS 등 국내 언론사의 최신 뉴스를 AI 뉴스와 일반뉴스로 나눠 토글로 모아 봅니다. 하루 세 번 자동 업데이트.">
 <meta name="theme-color" content="#12385e">
-<meta property="og:title" content="오늘의 국내 뉴스">
-<meta property="og:description" content="국내 언론사 최신 뉴스를 일반뉴스·오늘의 AI뉴스로 나눠 보는 페이지">
+<meta property="og:title" content="오늘 뉴스">
+<meta property="og:description" content="국내 언론사 최신 뉴스를 AI 뉴스·일반뉴스로 나눠 보는 페이지">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2312385e'/%3E%3Cpath d='M26 30h34a6 6 0 0 1 6 6v12h8v22H32V30z' fill='%23fff'/%3E%3Cpath d='M34 40h24M34 50h24M34 60h14' stroke='%2312385e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -66,7 +66,7 @@
   .refresh.busy .ico{animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  /* ── 일반뉴스 / 오늘의 AI뉴스 토글 ───────── */
+  /* ── AI 뉴스 / 일반뉴스 토글 ───────── */
   .modes-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
   .modes{
     display:inline-flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);
@@ -212,7 +212,7 @@
     <div class="brand">
       <div class="mark" aria-hidden="true">📰</div>
       <div>
-        <h1>오늘의 국내 뉴스</h1>
+        <h1>오늘 뉴스</h1>
         <p>국내 언론사 최신 기사를 한곳에서 · 하루 세 번 자동 업데이트</p>
       </div>
     </div>
@@ -228,14 +228,14 @@
 <main class="wrap">
   <div class="modes-row">
     <div class="modes" id="modes" role="tablist" aria-label="뉴스 보기 선택">
-      <button class="mode" type="button" role="tab" data-mode="general" aria-selected="true">
+      <button class="mode" type="button" role="tab" data-mode="ai" aria-selected="true">
+        <span class="em" aria-hidden="true">🤖</span><span>AI 뉴스</span><span class="n" id="nAi">–</span>
+      </button>
+      <button class="mode" type="button" role="tab" data-mode="general" aria-selected="false">
         <span class="em" aria-hidden="true">📰</span><span>일반뉴스</span><span class="n" id="nGeneral">–</span>
       </button>
-      <button class="mode" type="button" role="tab" data-mode="ai" aria-selected="false">
-        <span class="em" aria-hidden="true">🤖</span><span>오늘의 AI뉴스</span><span class="n" id="nAi">–</span>
-      </button>
     </div>
-    <p class="mode-hint" id="modeHint">주요뉴스·경제·IT·사회를 한 번에</p>
+    <p class="mode-hint" id="modeHint">AI 관련 기사만 최신 발행순으로</p>
   </div>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="뉴스 카테고리"></nav>
@@ -262,7 +262,7 @@
   <footer>
     <p><b>자료 안내</b> — 이 페이지는 국내 언론사(연합뉴스·매일경제·한국경제·전자신문·SBS·조선일보·경향신문 등)가 공개한 RSS와 Google 뉴스 한국어판을 통해 제목·요약·링크만 모아 보여 줍니다. 기사 저작권은 각 언론사에 있으며, 원문은 기사를 눌러 해당 언론사에서 확인하실 수 있습니다.</p>
     <p>하루 세 번(오전 7시 · 오후 1시 · 오후 7시, 한국시간) 국내 언론사의 새 기사를 모읍니다. 화면 위쪽 <b>업데이트</b> 시각이 마지막 수집 시각입니다. · <a href="data/news.json" target="_blank" rel="noopener">수집 데이터(JSON) 보기</a></p>
-    <p><b>일반뉴스 / 오늘의 AI뉴스</b> — 위 토글로 뉴스를 나눠 볼 수 있습니다. ‘오늘의 AI뉴스’에는 제목에 AI·인공지능·생성형·챗GPT·LLM·에이전트·NPU 같은 AI 관련 표현이 있는 기사와 AI 전문 매체 기사를 최신 발행 시각순으로 모읍니다.</p>
+    <p><b>AI 뉴스 / 일반뉴스</b> — 위 토글로 뉴스를 나눠 볼 수 있습니다. ‘AI 뉴스’에는 제목에 AI·인공지능·생성형·챗GPT·LLM·에이전트·NPU 같은 AI 관련 표현이 있는 기사와 AI 전문 매체 기사를 최신 발행 시각순으로 모읍니다.</p>
   </footer>
 </main>
 
@@ -272,10 +272,10 @@
 
   var PAGE = 30;
   var GENERAL_CATS = ["전체", "주요뉴스", "경제", "IT·AI", "사회·교육"];
-  var MODE_KEY = "korea-news-mode";
+  var MODE_KEY = "korea-news-mode-v2";
   var state = {
     data: null,
-    mode: "general",   // "general" | "ai"
+    mode: "ai",        // "ai" | "general" — 기본은 AI 뉴스
     cat: "전체",
     pub: "",
     q: "",
@@ -326,7 +326,7 @@
 
   // ── AI 기사 판별 ───────────────────────────
   // 새 데이터는 is_ai/category를 그대로 따르고, is_ai가 없는 예전 데이터가
-  // 남아 있어도 제목의 AI 표현으로 판별해 '오늘의 AI뉴스'가 비지 않게 한다.
+  // 남아 있어도 제목의 AI 표현으로 판별해 'AI 뉴스'가 비지 않게 한다.
   var AI_TITLE_RE = new RegExp(
     "인공지능|생성형|생성 ?AI|초거대|거대언어모델|언어모델|머신러닝|딥러닝|에이전트|피지컬 ?AI|" +
     "AI ?반도체|온디바이스|멀티모달|파운데이션 모델|AI ?모델|AI ?전환|AI ?팩토리|AI ?데이터센터|" +
@@ -395,12 +395,12 @@
     for (var i = 0; i < btns.length; i++) {
       btns[i].setAttribute("aria-selected", btns[i].getAttribute("data-mode") === state.mode ? "true" : "false");
     }
-    modesEl.setAttribute("aria-label", state.mode === "ai" ? "뉴스 보기 선택 — 오늘의 AI뉴스" : "뉴스 보기 선택 — 일반뉴스");
+    modesEl.setAttribute("aria-label", state.mode === "ai" ? "뉴스 보기 선택 — AI 뉴스" : "뉴스 보기 선택 — 일반뉴스");
     $("modeHint").textContent = state.mode === "ai"
       ? "AI 관련 기사만 최신 발행순으로"
       : "주요뉴스·경제·IT·사회를 한 번에";
     qEl.placeholder = state.mode === "ai"
-      ? "오늘의 AI뉴스에서 키워드 검색 (예: 챗GPT, 반도체)"
+      ? "AI 뉴스에서 키워드 검색 (예: 챗GPT, 반도체)"
       : "키워드로 검색 (예: 인공지능, 금리, 교육)";
   }
 
@@ -455,7 +455,7 @@
       }).join("");
     }
 
-    var label = state.mode === "ai" ? "오늘의 AI뉴스" : (state.cat === "전체" ? "전체" : state.cat);
+    var label = state.mode === "ai" ? "AI 뉴스" : (state.cat === "전체" ? "전체" : state.cat);
     var filterNote = (state.pub ? " · " + state.pub : "") + (state.q.trim() ? ' · "' + state.q.trim() + '" 검색' : "");
     countEl.innerHTML = "<b>" + esc(label) + "</b> " + items.length + "건" + esc(filterNote);
 
@@ -590,12 +590,14 @@
   // 1분마다 "n분 전" 표시 갱신
   setInterval(function () { if (state.data) renderList(); }, 60000);
 
-  // 시작 모드: 주소(#ai)·저장된 선택 → 기본 일반뉴스
+  // 시작 모드: 주소(#ai·#general) → 저장된 선택 → 기본 AI 뉴스
   (function initMode() {
     var h = location.hash.replace("#", "");
     var saved = "";
     try { saved = localStorage.getItem(MODE_KEY) || ""; } catch (e) {}
-    state.mode = h === "ai" || h === "general" ? h : (saved === "ai" ? "ai" : "general");
+    if (h === "ai" || h === "general") state.mode = h;
+    else if (saved === "ai" || saved === "general") state.mode = saved;
+    else state.mode = "ai";
   })();
 
   skeletons();
